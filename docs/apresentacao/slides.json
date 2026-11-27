@@ -11,7 +11,7 @@
   "itens": [
    "A passagem sozinha esconde o resto da viagem: dormir, comer e o clima.",
    "Comparamos as dez rotas com mais assentos vendidos a partir de SBCG.",
-   "O score junta as quatro partes com pesos que quem lê escolhe.",
+   "O score junta as quatro partes com pesos que quem lê escolhe; o clima conta em dois eixos.",
    "Objetivo: mostrar como a resposta muda com a preferência, não eleger uma cidade."
   ]
  },
@@ -53,7 +53,7 @@
    "Cada linha da ANAC é uma tarifa vendida a vários assentos: o peso é o número de assentos.",
    "Média, mediana, desvio padrão e CV ponderados; n = soma de assentos.",
    "Desvio padrão com divisor Σ assentos − 1.",
-   "Mês com menos de 30 assentos fica sem valor (nulo, nunca zero)."
+   "Mês com menos de 30 assentos para uma companhia fica sem valor (nulo, nunca zero)."
   ]
  },
  {
@@ -62,6 +62,7 @@
   "itens": [
    "Cada eixo vai de 0 a 1 pelo mínimo e máximo das dez cidades.",
    "Passagem, hotel, alimentação e chuva: menor é melhor, então o eixo é invertido (1 − z).",
+   "Clima em dois eixos, metade do peso cada: tempo seco (chuva) e conforto térmico.",
    "Conforto térmico: 1 em 24 °C, caindo até 0 a 12 °C de distância.",
    "Score = média ponderada dos eixos com os pesos escolhidos."
   ]
@@ -75,6 +76,7 @@
  {
   "tipo": "tabela",
   "titulo": "Clima",
+  "nota": "Fonte: INMET, normais 1961–1990; média das estações de cada município (n = 1 a 8).",
   "cab": [
    "Cidade",
    "Temp. média",
@@ -137,11 +139,12 @@
   "tipo": "imagem",
   "titulo": "Hospedagem",
   "imagem": "hoteis.png",
-  "nota": "Campinas e Brasília têm só 2 hotéis Accor no município: a mediana dessas cidades é frágil."
+  "nota": "Campinas e Brasília têm só 2 hotéis Accor no município: a mediana dessas cidades é frágil. Fonte: Accor, check-in 12/01/2027, 5 noites; coleta em 18/11/2026."
  },
  {
   "tipo": "tabela",
   "titulo": "Alimentação por dia",
+  "nota": "Fonte: Quanto Custa Viajar e Numbeo, coleta em 18/11/2026; n = 3 preços na refeição com menos preços.",
   "cab": [
    "Cidade",
    "Café",

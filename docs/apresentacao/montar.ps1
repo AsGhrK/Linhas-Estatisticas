@@ -64,9 +64,12 @@ foreach ($s in $slides) {
       Titulo $slide $s.titulo
       $linhas = @($s.linhas)
       $nl = $linhas.Count + 1; $nc = @($s.cab).Count
-      $alt = [Math]::Min(370, 34 * $nl)
-      $tab = $slide.Shapes.AddTable($nl, $nc, 56, 130, 848, $alt).Table
-      $tam = if ($nl -gt 8) { 16 } else { 20 }
+      # Fonte, período e n ficam numa linha logo abaixo do título, e a tabela desce para caber.
+      $topo = 130
+      if ($s.nota) { [void](Texto $slide $s.nota 56 108 848 24 13 $MUTE $false); $topo = 138 }
+      $alt = [Math]::Min(500 - $topo, 34 * $nl)
+      $tab = $slide.Shapes.AddTable($nl, $nc, 56, $topo, 848, $alt).Table
+      $tam = if ($nl -gt 8) { if ($s.nota) { 15 } else { 16 } } else { 20 }
       for ($r = 1; $r -le $nl; $r++) {
         for ($c = 1; $c -le $nc; $c++) {
           $cel = $tab.Cell($r, $c)

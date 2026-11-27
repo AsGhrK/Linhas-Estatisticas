@@ -61,6 +61,16 @@ assentos = sum(p["n"] for p in pas.values())
 ini, fim = D["periodo_passagens"]["inicio"], D["periodo_passagens"]["fim"]
 per = f"{MESES[int(ini[5:]) - 1]}–{MESES[int(fim[5:]) - 1]}/{ini[:4]}"
 
+
+def data_br(iso):
+    a, m, d = iso.split("-")
+    return f"{d}/{m}/{a}"
+
+
+n_est = sorted({cli[k]["n_estacoes"] for k in K})
+n_ali = sorted({ali[k]["n"] for k in K})
+faixa_n = lambda ns: str(ns[0]) if len(ns) == 1 else f"{ns[0]} a {ns[-1]}"
+
 barras("passagens.png", [(NOME[k], pas[k]["media"]) for k in sorted(K, key=lambda k: pas[k]["media"])],
        moeda, "Tarifa média ponderada por assento (menor é melhor)")
 barras("hoteis.png", [(f"{NOME[k]} (n={hot[k]['n']})", hot[k]["diaria_mediana"]) for k in sorted(K, key=lambda k: hot[k]["diaria_mediana"])],
@@ -81,7 +91,7 @@ slides = [
     {"tipo": "texto", "titulo": "A pergunta",
      "itens": ["A passagem sozinha esconde o resto da viagem: dormir, comer e o clima.",
                "Comparamos as dez rotas com mais assentos vendidos a partir de SBCG.",
-               "O score junta as quatro partes com pesos que quem lê escolhe.",
+               "O score junta as quatro partes com pesos que quem lê escolhe; o clima conta em dois eixos.",
                "Objetivo: mostrar como a resposta muda com a preferência, não eleger uma cidade."]},
     {"tipo": "tabela", "titulo": "Os dados",
      "cab": ["Dimensão", "Fonte", "Recorte"],
@@ -93,20 +103,26 @@ slides = [
      "itens": ["Cada linha da ANAC é uma tarifa vendida a vários assentos: o peso é o número de assentos.",
                "Média, mediana, desvio padrão e CV ponderados; n = soma de assentos.",
                "Desvio padrão com divisor Σ assentos − 1.",
-               "Mês com menos de 30 assentos fica sem valor (nulo, nunca zero)."]},
+               "Mês com menos de 30 assentos para uma companhia fica sem valor (nulo, nunca zero)."]},
     {"tipo": "texto", "titulo": "Método: radar e score",
      "itens": ["Cada eixo vai de 0 a 1 pelo mínimo e máximo das dez cidades.",
                "Passagem, hotel, alimentação e chuva: menor é melhor, então o eixo é invertido (1 − z).",
+               "Clima em dois eixos, metade do peso cada: tempo seco (chuva) e conforto térmico.",
                "Conforto térmico: 1 em 24 °C, caindo até 0 a 12 °C de distância.",
                "Score = média ponderada dos eixos com os pesos escolhidos."]},
     {"tipo": "imagem", "titulo": "Passagens", "imagem": "passagens.png",
      "nota": f"Mediana abaixo da média em todas as rotas e CV acima de 50%: poucas tarifas altas puxam a média. Fonte: ANAC, {per}."},
     {"tipo": "tabela", "titulo": "Clima",
+     "nota": f"Fonte: INMET, normais 1961–1990; média das estações de cada município (n = {faixa_n(n_est)}).",
      "cab": ["Cidade", "Temp. média", "Chuva no ano"],
      "linhas": [[NOME[k], num(temp[k], 1) + " °C", num(chuva[k], 0) + " mm"] for k in sorted(K, key=lambda k: -temp[k])]},
     {"tipo": "imagem", "titulo": "Hospedagem", "imagem": "hoteis.png",
-     "nota": "Campinas e Brasília têm só 2 hotéis Accor no município: a mediana dessas cidades é frágil."},
+     "nota": "Campinas e Brasília têm só 2 hotéis Accor no município: a mediana dessas cidades é frágil. "
+             f"Fonte: Accor, check-in {data_br(hot['RIO']['checkin'])}, {hot['RIO']['noites']} noites; "
+             f"coleta em {data_br(hot['RIO']['coletado_em'])}."},
     {"tipo": "tabela", "titulo": "Alimentação por dia",
+     "nota": f"Fonte: Quanto Custa Viajar e Numbeo, coleta em {data_br(ali['RIO']['coletado_em'])}; "
+             f"n = {faixa_n(n_ali)} preços na refeição com menos preços.",
      "cab": ["Cidade", "Café", "Almoço", "Jantar", "Por dia"],
      "linhas": [[NOME[k], moeda(ali[k]["medias"]["cafe"]), moeda(ali[k]["medias"]["almoco"]),
                  moeda(ali[k]["medias"]["jantar"]), moeda(ali[k]["media_diaria"])]
